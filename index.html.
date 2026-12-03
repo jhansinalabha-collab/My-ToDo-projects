@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My To-Do List</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf2f8;
+            text-align: center;
+            padding: 40px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 450px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #ccc;
+        }
+
+        h1 {
+            color: #21618c;
+        }
+
+        input {
+            padding: 12px;
+            width: 65%;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            background: #2874a6;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            background: #f2f3f4;
+            padding: 12px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 5px;
+        }
+
+        li span {
+            flex: 1;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        li span.done {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .delete {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My To-Do List</h1>
+    <p>Organize your daily tasks!</p>
+
+    <input type="text" id="taskInput"
+           placeholder="Enter your task">
+
+    <button onclick="addTask()">Add</button>
+
+    <ul id="taskList"></ul>
+
+</div>
+
+<script>
+    let tasks = JSON.parse(
+        localStorage.getItem("myTasks") || "[]"
+    );
+
+    function saveTasks() {
+        localStorage.setItem(
+            "myTasks",
+            JSON.stringify(tasks)
+        );
+    }
+
+    function addTask() {
+        let input = document.getElementById("taskInput");
+        let value = input.value.trim();
+
+        if (value === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        tasks.push({
+            text: value,
+            completed: false
+        });
+
+        input.value = "";
+        saveTasks();
+        displayTasks();
+    }
+
+    function displayTasks() {
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks.forEach(function(task, index) {
+            let li = document.createElement("li");
+
+            let checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.style.width = "auto";
+            checkbox.checked = task.completed;
+
+            checkbox.onchange = function() {
+                tasks[index].completed = checkbox.checked;
+                saveTasks();
+                displayTasks();
+            };
+
+            let span = document.createElement("span");
+            span.textContent = task.text;
+
+            if (task.completed) {
+                span.classList.add("done");
+            }
+
+            let button = document.createElement("button");
+            button.textContent = "Delete";
+            button.className = "delete";
+
+            button.onclick = function() {
+                tasks.splice(index, 1);
+                saveTasks();
+                displayTasks();
+            };
+
+            li.appendChild(checkbox);
+            li.appendChild(span);
+            li.appendChild(button);
+
+            list.appendChild(li);
+        });
+    }
+
+    displayTasks();
+</script>
+
+</body>
+</html>
